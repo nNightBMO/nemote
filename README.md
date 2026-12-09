@@ -1,10 +1,8 @@
 # Nemote
 
-**Nemote** (ранее `claude-at`) — консольная утилита для отложенной и периодической отправки заранее подготовленных сообщений в Claude Code и OpenCode.
+**Nemote** — консольная утилита для отложенной и периодической отправки заранее подготовленных сообщений в Claude Code и OpenCode.
 
 Утилита позволяет поставить запрос в очередь на конкретное время или через заданный интервал, а затем выполнить его без ручного запуска. Один из основных сценариев — автоматическая отправка минимального запроса, чтобы инициировать новое пятичасовое окно использования Claude Code с небольшим расходом токенов.
-
-> Сейчас проект находится в процессе переименования: репозиторий называется **Nemote**, но исполняемый файл, команда, systemd-юнит и каталоги состояния пока сохраняют старое имя `claude-at`.
 
 ## Возможности
 
@@ -30,15 +28,15 @@
 Выбор провайдера:
 
 ```bash
-claude-at -p opencode +5m "проверь сборку"
-NEMOTE_PROVIDER=opencode claude-at -r -m +5h
+nemote -p opencode +5m "проверь сборку"
+NEMOTE_PROVIDER=opencode nemote -r -m +5h
 ```
 
 Модель можно передать явно:
 
 ```bash
-claude-at -p opencode --model provider/model -m
-claude-at -p opencode --model provider/model -r -m +5h
+nemote -p opencode --model provider/model -m
+nemote -p opencode --model provider/model -r -m +5h
 ```
 
 Для OpenCode формат модели — `provider/model` (например, тот, который поддерживает ваш OpenCode). Для Claude `--model` передаётся в Claude Code CLI; в минимальном режиме он заменяет стандартную `haiku`.
@@ -73,13 +71,13 @@ cd nemote
 cargo build --release
 ```
 
-Готовый бинарник: `target/release/claude-at` (`claude-at.exe` в Windows).
+Готовый бинарник: `target/release/nemote` (`nemote.exe` в Windows).
 
 Linux и macOS:
 
 ```bash
 mkdir -p ~/.local/bin
-install -m 755 target/release/claude-at ~/.local/bin/claude-at
+install -m 755 target/release/nemote ~/.local/bin/nemote
 ```
 
 Убедитесь, что `~/.local/bin` находится в `PATH`. В Linux и macOS для сервисного режима это предпочтительный путь: при включении службы утилита сначала ищет бинарник там, иначе использует текущий путь к запущенному файлу.
@@ -87,8 +85,8 @@ install -m 755 target/release/claude-at ~/.local/bin/claude-at
 Windows:
 
 ```bat
-mkdir "%LOCALAPPDATA%\Programs\claude-at" 2>nul
-copy target\release\claude-at.exe "%LOCALAPPDATA%\Programs\claude-at\"
+mkdir "%LOCALAPPDATA%\Programs\nemote" 2>nul
+copy target\release\nemote.exe "%LOCALAPPDATA%\Programs\nemote\"
 ```
 
 При необходимости добавьте этот каталог в `PATH`.
@@ -97,34 +95,34 @@ copy target\release\claude-at.exe "%LOCALAPPDATA%\Programs\claude-at\"
 
 ```bash
 # Claude Code: отправить сообщение через 5 минут
-claude-at +5m "проверь сборку"
+nemote +5m "проверь сборку"
 
 # Claude Code: отправить сегодня в 12:35 (если время уже прошло — завтра)
-claude-at 12:35 "что нового?"
+nemote 12:35 "что нового?"
 
 # Claude Code: выбрать сессию и отправить сообщение через 2 часа
-claude-at -s +2h "проверь сборку"
+nemote -s +2h "проверь сборку"
 
 # OpenCode: отправить сообщение через 5 минут
-claude-at -p opencode +5m "проверь сборку"
+nemote -p opencode +5m "проверь сборку"
 
 # OpenCode: минимальный запрос с явной моделью
-claude-at -p opencode --model provider/model -m
+nemote -p opencode --model provider/model -m
 
 # Claude Code: минимальный запрос прямо сейчас
-claude-at -m
+nemote -m
 
 # Минимальный запрос каждые 5 часов через OpenCode
-claude-at -p opencode -r -m +5h
+nemote -p opencode -r -m +5h
 ```
 
 ## Использование
 
 ```text
-claude-at [опции] ВРЕМЯ "сообщение"
-claude-at -m [ВРЕМЯ]
-claude-at -l | -c ID | -h
-claude-at service on|off|status
+nemote [опции] ВРЕМЯ "сообщение"
+nemote -m [ВРЕМЯ]
+nemote -l | -c ID | -h
+nemote service on|off|status
 ```
 
 ### Провайдер и модель
@@ -132,7 +130,6 @@ claude-at service on|off|status
 - `-p`, `--provider claude|opencode` — выбрать CLI. По умолчанию `claude`.
 - `NEMOTE_PROVIDER` — провайдер по умолчанию, если флаг `-p` не указан.
 - `--model MODEL` — модель провайдера. Для OpenCode используется формат `provider/model`.
-- `CLAUDE_AT_PROVIDER` — старый alias для `NEMOTE_PROVIDER`.
 
 ### Время
 
@@ -143,7 +140,7 @@ claude-at service on|off|status
 
 ### Куда отправляется сообщение
 
-- По умолчанию — в последний разговор в рабочей папке `~/code/claude-at/temp`. Каталог можно изменить переменной `NEMOTE_DIR` или `CLAUDE_AT_DIR`.
+- По умолчанию — в последний разговор в рабочей папке `~/code/nemote/temp`. Каталог можно изменить переменной `NEMOTE_DIR`.
 - `-n`, `--new` — в новый разговор в той же рабочей папке.
 - `-s`, `--session` — выбрать существующую сессию Claude Code или OpenCode. Сообщение уйдёт в эту сессию, в папку её проекта.
 - `-k`, `--keys` — не запускать провайдера, а напечатать текст и нажать Enter в окне, которое будет в фокусе. Поддерживается через `wtype`/`xdotool` в Linux, `osascript` в macOS и PowerShell в Windows.
@@ -153,12 +150,12 @@ claude-at service on|off|status
 ### Режим Minimum
 
 ```bash
-claude-at -m                              # Claude Code: выполнить сразу
-claude-at -m +2h                          # Claude Code: поставить на нужное время
-claude-at -p opencode -m                  # OpenCode: выполнить сразу
-claude-at -p opencode -m +2h              # OpenCode: поставить на нужное время
-claude-at -r -m +5h                       # Claude Code: повторять каждые 5 часов
-claude-at -p opencode -r -m +5h           # OpenCode: повторять каждые 5 часов
+nemote -m                              # Claude Code: выполнить сразу
+nemote -m +2h                          # Claude Code: поставить на нужное время
+nemote -p opencode -m                  # OpenCode: выполнить сразу
+nemote -p opencode -m +2h              # OpenCode: поставить на нужное время
+nemote -r -m +5h                       # Claude Code: повторять каждые 5 часов
+nemote -p opencode -r -m +5h           # OpenCode: повторять каждые 5 часов
 ```
 
 В режиме Claude Code используется сообщение `.`, модель `haiku`, короткий системный промпт, отключены инструменты, MCP, скиллы, настройки и размышления. Запрос выполняется в рабочей папке по умолчанию и не сохраняется в разговоре.
@@ -179,8 +176,8 @@ claude-at -p opencode -r -m +5h           # OpenCode: повторять каж�
 Повторяющаяся задача выполняется, пока её не отменят:
 
 ```bash
-claude-at -l
-claude-at -c 123456
+nemote -l
+nemote -c 123456
 ```
 
 `-l`, `--list` показывает ожидающие задачи: ID, время следующего запуска, расписание, провайдера, режим, цель и текст. `-c`, `--cancel ID` удаляет задачу.
@@ -188,9 +185,9 @@ claude-at -c 123456
 ### Системный автозапуск
 
 ```bash
-claude-at service on
-claude-at service off
-claude-at service status
+nemote service on
+nemote service off
+nemote service status
 ```
 
 `service on` регистрирует системную службу и запускает её:
@@ -205,9 +202,9 @@ claude-at service status
 
 Расположение файлов службы:
 
-- Linux: `~/.config/systemd/user/claude-at.service` (с учётом `XDG_CONFIG_HOME`);
-- macOS: `~/Library/LaunchAgents/com.nemote.claude-at.plist`;
-- Windows: задача `claude-at` в планировщике заданий.
+- Linux: `~/.config/systemd/user/nemote.service` (с учётом `XDG_CONFIG_HOME`);
+- macOS: `~/Library/LaunchAgents/com.nemote.cli.plist`;
+- Windows: задача `nemote` в планировщике заданий.
 
 Если компьютер был выключен в момент отправки, разовая задача уйдёт сразу после запуска службы, а повторяющаяся — один раз, после чего продолжит работу по расписанию. На macOS и Windows автозапуск происходит при входе пользователя; до входа система службу не запускает.
 
@@ -215,11 +212,11 @@ claude-at service status
 
 | Что | Путь |
 | --- | --- |
-| Очередь задач | `$XDG_STATE_HOME/claude-at/jobs/*.json`; в Windows — `%LOCALAPPDATA%\claude-at\jobs`; иначе `~/.local/state/claude-at/jobs` |
-| Логи ответов | каталог состояния `claude-at/ID.log` |
-| Блокировка демона | каталог состояния `claude-at/daemon.lock` |
-| PID демона | каталог состояния `claude-at/daemon.pid` |
-| Рабочая папка по умолчанию | `$NEMOTE_DIR` / `$CLAUDE_AT_DIR` или `~/code/claude-at/temp` |
+| Очередь задач | `$XDG_STATE_HOME/nemote/jobs/*.json`; в Windows — `%LOCALAPPDATA%\nemote\jobs`; иначе `~/.local/state/nemote/jobs` |
+| Логи ответов | каталог состояния `nemote/ID.log` |
+| Блокировка демона | каталог состояния `nemote/daemon.lock` |
+| PID демона | каталог состояния `nemote/daemon.pid` |
+| Рабочая папка по умолчанию | `$NEMOTE_DIR` или `~/code/nemote/temp` |
 | Сессии Claude Code | `$CLAUDE_CONFIG_DIR/projects` или `~/.claude/projects` |
 | Сессии OpenCode | данные OpenCode; список запрашивается через его CLI |
 
@@ -227,8 +224,6 @@ claude-at service status
 
 - `NEMOTE_PROVIDER` — провайдер по умолчанию: `claude` или `opencode`.
 - `NEMOTE_DIR` — рабочая папка для сообщений по умолчанию.
-- `CLAUDE_AT_DIR` — старый alias для `NEMOTE_DIR`.
-- `CLAUDE_AT_PROVIDER` — старый alias для `NEMOTE_PROVIDER`.
 - `XDG_STATE_HOME` — базовый каталог для состояния и логов.
 - `XDG_CONFIG_HOME` — базовый каталог для systemd-юнита в Linux.
 - `CLAUDE_CONFIG_DIR` — каталог конфигурации Claude Code, в котором ищутся сессии.

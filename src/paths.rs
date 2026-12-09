@@ -23,13 +23,13 @@ pub fn home() -> PathBuf {
 
 pub fn state_dir() -> PathBuf {
     if let Some(dir) = env::var_os("XDG_STATE_HOME") {
-        return PathBuf::from(dir).join("claude-at");
+        return PathBuf::from(dir).join("nemote");
     }
     #[cfg(windows)]
     if let Some(dir) = env::var_os("LOCALAPPDATA") {
-        return PathBuf::from(dir).join("claude-at");
+        return PathBuf::from(dir).join("nemote");
     }
-    home().join(".local/state/claude-at")
+    home().join(".local/state/nemote")
 }
 
 #[cfg(target_os = "linux")]
@@ -46,9 +46,8 @@ pub fn jobs_dir() -> PathBuf {
 
 pub fn default_dir() -> PathBuf {
     env::var_os("NEMOTE_DIR")
-        .or_else(|| env::var_os("CLAUDE_AT_DIR"))
         .map(PathBuf::from)
-        .unwrap_or_else(|| home().join("code/claude-at/temp"))
+        .unwrap_or_else(|| home().join("code/nemote/temp"))
 }
 
 pub fn projects_dir() -> PathBuf {

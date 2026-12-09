@@ -1,8 +1,8 @@
-//! claude-at — отправляет сообщение Claude Code или OpenCode в заданное время
+//! nemote — отправляет сообщение Claude Code или OpenCode в заданное время
 //! (разово или по повтору).
 //!
 //! Задачи хранятся файлами в каталоге состояния. Выполняет их фоновый процесс
-//! `claude-at daemon`: либо системная служба, либо отдельный процесс, который
+//! `nemote daemon`: либо системная служба, либо отдельный процесс, который
 //! CLI запускает сам, когда служба выключена.
 
 mod paths;
@@ -331,7 +331,7 @@ fn daemon_loop(service: bool) -> Result<()> {
                     let mut next_job = job.clone();
                     next_job.next = next;
                     if let Err(e) = next_job.save() {
-                        eprintln!("claude-at: {e}");
+                        eprintln!("nemote: {e}");
                     }
                 }
                 None => {
@@ -479,7 +479,7 @@ fn minimum_now(provider: Provider, model: Option<&str>) -> Result<()> {
 fn service_exe() -> Result<PathBuf> {
     #[cfg(unix)]
     {
-        let preferred = paths::home().join(".local/bin/claude-at");
+        let preferred = paths::home().join(".local/bin/nemote");
         if preferred.is_file() {
             return Ok(preferred);
         }
@@ -533,13 +533,13 @@ fn usage() -> String {
     let state_dir = paths::tilde(&paths::state_dir());
     let service_kind = service_kind();
     format!(
-        "claude-at — отправляет сообщение Claude Code или OpenCode в заданное время.
+        "nemote — отправляет сообщение Claude Code или OpenCode в заданное время.
 
 Использование:
-  claude-at [опции] ВРЕМЯ \"сообщение\"
-  claude-at -m [ВРЕМЯ]
-  claude-at -l | -c ID | -h
-  claude-at service on|off|status
+  nemote [опции] ВРЕМЯ \"сообщение\"
+  nemote -m [ВРЕМЯ]
+  nemote -l | -c ID | -h
+  nemote service on|off|status
 
 Время:
   HH:MM          в указанное время (24 часа); если оно сегодня уже прошло — завтра
@@ -586,15 +586,15 @@ fn usage() -> String {
 после запуска службы, а повторяющаяся — один раз и дальше по расписанию.
 
 Примеры:
-  claude-at 12:35 \"text\"
-  claude-at +5m \"text\"
-  claude-at -s +2h \"проверь сборку\"
-  claude-at -r 09:00 \"доброе утро, что на сегодня?\"
-  claude-at -r -s +30m \"как продвигается?\"
-  claude-at -m                 минимальный запрос прямо сейчас
-  claude-at -r -m +5h          минимальный запрос каждые 5 часов
-  claude-at -p opencode +5m \"text\"
-  claude-at -p opencode -r -m +5h
+  nemote 12:35 \"text\"
+  nemote +5m \"text\"
+  nemote -s +2h \"проверь сборку\"
+  nemote -r 09:00 \"доброе утро, что на сегодня?\"
+  nemote -r -s +30m \"как продвигается?\"
+  nemote -m                 минимальный запрос прямо сейчас
+  nemote -r -m +5h          минимальный запрос каждые 5 часов
+  nemote -p opencode +5m \"text\"
+  nemote -p opencode -r -m +5h
 "
     )
 }
@@ -630,15 +630,16 @@ fn cancel_job(id: &str) -> Result<()> {
 }
 
 fn default_provider() -> Provider {
-    for key in ["NEMOTE_PROVIDER", "CLAUDE_AT_PROVIDER"] {
-        if let Ok(value) = std::env::var(key) {
-            match Provider::from_str(&value) {
-                Ok(provider) => return provider,
-                Err(e) => eprintln!("claude-at: {key}: {e}"),
-            }
+    let Ok(value) = std::env::var("NEMOTE_PROVIDER") else {
+        return Provider::Claude;
+    };
+    match Provider::from_str(&value) {
+        Ok(provider) => provider,
+        Err(e) => {
+            eprintln!("nemote: NEMOTE_PROVIDER: {e}");
+            Provider::Claude
         }
     }
-    Provider::Claude
 }
 
 fn run(args: Vec<String>) -> Result<()> {
@@ -709,7 +710,7 @@ fn run(args: Vec<String>) -> Result<()> {
                 break;
             }
             value if value.starts_with('-') && value.len() > 1 => {
-                bail!("неизвестная опция {value} (справка: claude-at -h)")
+                bail!("неизвестная опция {value} (справка: nemote -h)")
             }
             _ => {
                 rest.push(arg);
@@ -788,7 +789,7 @@ fn run(args: Vec<String>) -> Result<()> {
     );
     println!("куда: {}", job.target());
     if repeat {
-        println!("отменить: claude-at -c {}", job.id);
+        println!("отменить: nemote -c {}", job.id);
     }
     if mode != Mode::Keys {
         println!("ответ: {}", job.log_path().display());
@@ -800,7 +801,7 @@ fn main() -> ExitCode {
     match run(std::env::args().skip(1).collect()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("claude-at: {e}");
+            eprintln!("nemote: {e}");
             ExitCode::FAILURE
         }
     }

@@ -9,7 +9,7 @@ mod imp {
 
     use crate::{paths, platform};
 
-    const UNIT_NAME: &str = "claude-at.service";
+    const UNIT_NAME: &str = "nemote.service";
 
     fn unit_path() -> PathBuf {
         paths::config_dir().join("systemd/user").join(UNIT_NAME)
@@ -69,7 +69,7 @@ mod imp {
     }
 
     fn linger_marker() -> PathBuf {
-        paths::state_dir().join("linger-by-claude-at")
+        paths::state_dir().join("linger-by-nemote")
     }
 
     fn systemd_path(path: &Path) -> String {
@@ -92,7 +92,7 @@ mod imp {
             .unwrap_or_default();
         let unit = format!(
             "[Unit]\n\
-             Description=claude-at: отложенные сообщения Claude Code и OpenCode\n\
+             Description=nemote: отложенные сообщения Claude Code и OpenCode\n\
              \n\
              [Service]\n\
              Type=simple\n\
@@ -164,8 +164,8 @@ mod imp {
 
     use crate::{paths, platform};
 
-    const LABEL: &str = "com.nemote.claude-at";
-    const PLIST_NAME: &str = "com.nemote.claude-at.plist";
+    const LABEL: &str = "com.nemote.cli";
+    const PLIST_NAME: &str = "com.nemote.cli.plist";
 
     fn plist_path() -> PathBuf {
         paths::home().join("Library/LaunchAgents").join(PLIST_NAME)
@@ -277,7 +277,7 @@ mod imp {
 
     use crate::platform;
 
-    const TASK_NAME: &str = "claude-at";
+    const TASK_NAME: &str = "nemote";
 
     fn schtasks(args: &[&str]) -> Result<std::process::Output, String> {
         let mut command = platform::command("schtasks")?;
